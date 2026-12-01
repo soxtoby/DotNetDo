@@ -340,7 +340,7 @@ _Avoid_: Local build
 
 ## CI build default
 
-A tool setting inferred when the current build is not a local build. Build configuration defaults to `Release`; a local build infers no configuration and leaves the tool's native default authoritative. Each tool family owns its equivalent mapping.
+A tool setting inferred when the current build is not a local build; a local build leaves the tool's native default authoritative. Each tool family owns its equivalent mapping. .NET and MSBuild build configuration is the exception: it is always set, defaulting to `Debug` locally and `Release` otherwise, because native .NET commands disagree on their default.
 
 ## Additional arguments
 

@@ -16,6 +16,19 @@ var build = Tools.DotNet.Build with
 
 The command is immutable. Another `with` expression creates a changed copy and leaves `build` alone.
 
+## Choose the build configuration
+
+.NET commands build `Debug` locally and `Release` in CI. They always pass the configuration, so a later pack or test with `NoBuild` uses the same outputs as the build. Set `Tools.DotNet.Configuration` at the start of a task to change it for every .NET command, perhaps from a task parameter:
+
+```csharp
+Tools.DotNet.Configuration = Do.Param("configuration", Tools.DotNet.Configuration).Value;
+
+await Tools.DotNet.Build;
+await (Tools.DotNet.Pack with { NoBuild = true });
+```
+
+Commands read the setting when they are created, so commands created before you change it keep the old value. `Tools.MSBuild` sets its own `Configuration` property instead.
+
 ## Run or inspect it
 
 Await a command to run it. A non-zero exit code throws.

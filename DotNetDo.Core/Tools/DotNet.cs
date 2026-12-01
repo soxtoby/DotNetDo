@@ -10,6 +10,21 @@ public static partial class Tools
     /// <summary>Builds, restores, tests, packs, formats, watches, and manages tools through the .NET CLI.</summary>
     public static class DotNet
     {
+        /// <summary>The build configuration that new .NET commands use; defaults to <c>Debug</c> locally and <c>Release</c> in CI.</summary>
+        /// <remarks>
+        /// Commands read this when they are created, so set it before creating the commands it should apply to.
+        /// Set <c>Configuration</c> on a single command to override it for that command only.
+        /// </remarks>
+        public static string Configuration
+        {
+            get;
+            set
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(value);
+                field = value;
+            }
+        } = MSBuildDefaults.Configuration;
+
         /// <summary>Compiles the workspace solution or selected projects and their dependencies.</summary>
         public static DotNetBuild Build => new();
         /// <summary>Removes build outputs produced for the workspace solution or selected projects.</summary>
@@ -63,13 +78,13 @@ public abstract record DotNetBuildOptionsCommand : DotNetTargetCommand
     /// <summary>Creates a command with defaults for the current build locality.</summary>
     protected DotNetBuildOptionsCommand()
     {
-        Configuration = MSBuildDefaults.Configuration;
+        Configuration = Tools.DotNet.Configuration;
         ContinuousIntegrationBuild = Do.IsLocalBuild ? null : true;
     }
 
     /// <summary>Uses the current runtime as the target runtime instead of resolving one from the project.</summary>
     public bool CurrentRuntime { get; init; }
-    /// <summary>The build configuration; defaults to <c>Debug</c> locally and <c>Release</c> in CI.</summary>
+    /// <summary>The build configuration; defaults to <see cref="Tools.DotNet.Configuration"/>.</summary>
     public string? Configuration { get; init; }
     /// <summary>The target runtime identifier, such as <c>win-x64</c>.</summary>
     public string? Runtime { get; init; }
@@ -222,13 +237,13 @@ public sealed record DotNetBuild : DotNetBuildOptionsCommand
 public sealed record DotNetClean : DotNetTargetCommand
 {
     /// <summary>Creates a command with defaults for the current build locality.</summary>
-    public DotNetClean() => Configuration = MSBuildDefaults.Configuration;
+    public DotNetClean() => Configuration = Tools.DotNet.Configuration;
 
     /// <summary>Selects one target framework declared by the project.</summary>
     public string? Framework { get; init; }
     /// <summary>Targets the specified runtime identifier, such as <c>win-x64</c>.</summary>
     public string? Runtime { get; init; }
-    /// <summary>Selects the named build configuration.</summary>
+    /// <summary>Selects the named build configuration; defaults to <see cref="Tools.DotNet.Configuration"/>.</summary>
     public string? Configuration { get; init; }
     /// <summary>Allows authentication and other operations to prompt for input.</summary>
     public bool Interactive { get; init; }
@@ -654,7 +669,7 @@ public sealed record DotNetWatch : ExecToolCommand
     {
         (Quiet, Verbose) = DotNetOutputVolume.From(Logging.Level);
         Verbosity = MSBuildOutputVolume.From(Logging.Level).ToString().ToLowerInvariant();
-        Configuration = MSBuildDefaults.Configuration;
+        Configuration = Tools.DotNet.Configuration;
     }
     /// <summary>Suppresses nonessential command output.</summary>
     public bool Quiet { get; init; }
@@ -666,7 +681,7 @@ public sealed record DotNetWatch : ExecToolCommand
     public bool NoHotReload { get; init; }
     /// <summary>Prevents the watcher from waiting for or requesting terminal input.</summary>
     public bool NonInteractive { get; init; }
-    /// <summary>Selects the named build configuration.</summary>
+    /// <summary>Selects the named build configuration; defaults to <see cref="Tools.DotNet.Configuration"/>.</summary>
     public string? Configuration { get; init; }
     /// <summary>Selects one target framework declared by the project.</summary>
     public string? Framework { get; init; }

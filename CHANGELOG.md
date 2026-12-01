@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- `Tools.DotNet.Configuration` sets the build configuration for every .NET command created afterward, so a task can change it once instead of on each command. For example, `Tools.DotNet.Configuration = Do.Param("configuration", Tools.DotNet.Configuration).Value;`. Tasks can also read it to find build outputs.
+
+### Fixed
+- Packing or testing with `NoBuild = true` after a local `Tools.DotNet.Build` finds the build outputs. .NET commands and `Tools.MSBuild` now pass `Debug` in local builds instead of leaving the configuration unset, which made `dotnet pack` look for a `Release` build.
+
 ## v0.12.0
 
 ### Added

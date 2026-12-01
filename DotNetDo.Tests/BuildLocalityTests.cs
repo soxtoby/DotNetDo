@@ -45,20 +45,16 @@ public sealed class BuildLocalityTests
     [Fact]
     public void Tool_configuration_defaults_follow_build_locality()
     {
-        var expected = Do.IsLocalBuild ? null : "Release";
+        var expected = Do.IsLocalBuild ? "Debug" : "Release";
 
+        Assert.Equal(expected, Tools.DotNet.Configuration);
         Assert.Equal(expected, Tools.DotNet.Build.Configuration);
         Assert.Equal(expected, Tools.DotNet.Clean.Configuration);
         Assert.Equal(expected, Tools.DotNet.Pack.Configuration);
         Assert.Equal(expected, Tools.DotNet.Test.Configuration);
         Assert.Equal(expected, Tools.DotNet.Watch.Configuration);
+        Assert.Equal(expected, Tools.MSBuild.Properties["Configuration"]);
         Assert.Equal(Do.IsLocalBuild ? null : true, Tools.DotNet.Build.ContinuousIntegrationBuild);
         Assert.Equal(Do.IsLocalBuild ? null : true, Tools.DotNet.Pack.ContinuousIntegrationBuild);
-
-        var properties = Tools.MSBuild.Properties;
-        if (expected is null)
-            Assert.DoesNotContain("Configuration", properties);
-        else
-            Assert.Equal(expected, properties["Configuration"]);
     }
 }

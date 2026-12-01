@@ -24,7 +24,7 @@ Index the solution with the complete solution path. Include solution folders, us
 
 ```csharp
 var api = Do.Solution["src/backend/Api"];
-var output = api.Directory / "bin" / "Release";
+var output = api.Directory / "bin" / Tools.DotNet.Configuration;
 var targetFramework = api.Project.GetPropertyValue("TargetFramework");
 
 Log.Information("{Project} targets {Framework}", api.Name, targetFramework);

@@ -16,9 +16,7 @@ public sealed record MSBuildCommand : ExecToolCommand
     public MSBuildCommand()
     {
         Projects = [Do.Solution.Path];
-        Properties = MSBuildDefaults.Configuration is { } configuration
-            ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Configuration"] = configuration }.AsReadOnly()
-            : ReadOnlyDictionary<string, string>.Empty;
+        Properties = new Dictionary<string, string> { ["Configuration"] = MSBuildDefaults.Configuration };
         Verbosity = MSBuildOutputVolume.Snapshot();
     }
 
@@ -29,7 +27,7 @@ public sealed record MSBuildCommand : ExecToolCommand
     public IReadOnlyList<string> Projects { get; init => field = value.ToArray(); } = [];
     /// <summary>Targets to build, emitted as one semicolon-delimited target switch.</summary>
     public IReadOnlyList<string> Targets { get; init => field = value.ToArray(); } = [];
-    /// <summary>Project-level properties to set or override.</summary>
+    /// <summary>Project-level properties to set or override; <c>Configuration</c> defaults to <c>Debug</c> locally and <c>Release</c> in CI.</summary>
     public IReadOnlyDictionary<string, string> Properties { get; init => field = new Dictionary<string, string>(value, StringComparer.OrdinalIgnoreCase).AsReadOnly(); } = ReadOnlyDictionary<string, string>.Empty;
     /// <summary>Amount of information written to the build log.</summary>
     public MSBuildVerbosity? Verbosity { get; init; }
@@ -77,7 +75,7 @@ public sealed record MSBuildCommand : ExecToolCommand
 
 static class MSBuildDefaults
 {
-    public static string? Configuration => Do.IsLocalBuild ? null : "Release";
+    public static string Configuration => Do.IsLocalBuild ? "Debug" : "Release";
 }
 
 static class MSBuildOutputVolume

@@ -18,7 +18,7 @@ namespace DotNetDo;
 public sealed record DotNetTest : DotNetTargetCommand
 {
     /// <summary>Creates a command with defaults for the current build locality.</summary>
-    public DotNetTest() => Configuration = MSBuildDefaults.Configuration;
+    public DotNetTest() => Configuration = Tools.DotNet.Configuration;
 
     /// <summary>Options that apply only when the repository runs <c>dotnet test</c> with VSTest.</summary>
     public DotNetVSTestConfig? VSTest { get; init; }
@@ -37,7 +37,7 @@ public sealed record DotNetTest : DotNetTargetCommand
     public string? ResultsDirectory { get; init; }
     /// <summary>Suppresses the startup banner and copyright message.</summary>
     public bool NoLogo { get; init; }
-    /// <summary>Selects the named build configuration.</summary>
+    /// <summary>Selects the named build configuration; defaults to <see cref="Tools.DotNet.Configuration"/>.</summary>
     public string? Configuration { get; init; }
     /// <summary>Selects one target framework declared by the project.</summary>
     public string? Framework { get; init; }
