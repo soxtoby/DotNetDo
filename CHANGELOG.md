@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.13.0
+
 ### Added
 - `Tools.DotNet.Configuration` sets the build configuration for every .NET command created afterward, so a task can change it once instead of on each command. For example, `Tools.DotNet.Configuration = Do.Param("configuration", Tools.DotNet.Configuration).Value;`. Tasks can also read it to find build outputs.
 
