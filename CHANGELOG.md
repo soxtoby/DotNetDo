@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.12.0
+
 ### Added
 - `Tools.MSBuild` and `Tools.VSTest` can run Visual Studio's MSBuild and VSTest instead of the .NET SDK's, for projects that only Visual Studio's MSBuild can build, such as old-style .NET Framework projects. For example, `await (Tools.MSBuild with { Toolset = MSBuildToolset.VisualStudio })`. DotNetDo uses the newest Visual Studio or Build Tools for Visual Studio installation that includes MSBuild. This is Windows only, and `Do.Solution` still evaluates projects with the .NET SDK.
 
