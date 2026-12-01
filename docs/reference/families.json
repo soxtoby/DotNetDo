@@ -134,6 +134,7 @@
       "summary": "Build, test, pack, restore, format, watch, and manage tools with the installed .NET SDK.",
       "facades": ["DotNetDo.Tools.DotNet"],
       "entries": [
+        "DotNetDo.Tools.DotNet.Configuration",
         "DotNetDo.Tools.DotNet.Build",
         "DotNetDo.Tools.DotNet.Clean",
         "DotNetDo.Tools.DotNet.Restore",
