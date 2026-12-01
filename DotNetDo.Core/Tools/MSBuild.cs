@@ -5,11 +5,11 @@ namespace DotNetDo;
 
 public static partial class Tools
 {
-    /// <summary>Creates an MSBuild command using the newest installed toolset discovered by MSBuild Locator.</summary>
+    /// <summary>Creates an MSBuild command that runs the newest .NET SDK's MSBuild unless <see cref="MSBuildCommand.Toolset"/> selects Visual Studio's.</summary>
     public static MSBuildCommand MSBuild => new();
 }
 
-/// <summary>Builds projects with the installed MSBuild toolset selected by MSBuild Locator.</summary>
+/// <summary>Builds projects with MSBuild from the toolset selected by <see cref="Toolset"/>.</summary>
 public sealed record MSBuildCommand : ExecToolCommand
 {
     /// <summary>Creates an MSBuild invocation targeting <see cref="Do.Solution"/>.</summary>
@@ -22,6 +22,9 @@ public sealed record MSBuildCommand : ExecToolCommand
         Verbosity = MSBuildOutputVolume.Snapshot();
     }
 
+    /// <summary>The <see cref="MSBuildToolset"/> MSBuild runs from; defaults to the .NET SDK.</summary>
+    /// <remarks>Project evaluation through <see cref="Do.Solution"/> and <see cref="ProjectInfo"/> always uses the .NET SDK, whichever toolset builds.</remarks>
+    public MSBuildToolset Toolset { get; init; }
     /// <summary>Projects or solutions to build.</summary>
     public IReadOnlyList<string> Projects { get; init => field = value.ToArray(); } = [];
     /// <summary>Targets to build, emitted as one semicolon-delimited target switch.</summary>
@@ -54,7 +57,7 @@ public sealed record MSBuildCommand : ExecToolCommand
     /// <inheritdoc />
     protected override IReadOnlyList<string?> CommandParts =>
         [
-            MSBuildToolset.MSBuild,
+            MSBuildInstallation.Newest(Toolset).MSBuild,
             Args(Projects),
             Arg("-verbosity:", Verbosity),
             Args("-target:", Targets, ";"),

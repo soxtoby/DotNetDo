@@ -174,7 +174,7 @@
     {
       "slug": "tools/msbuild",
       "title": "MSBuild",
-      "summary": "Build projects and solutions with the installed MSBuild toolset.",
+      "summary": "Build projects and solutions with the .NET SDK's or Visual Studio's MSBuild.",
       "entries": ["DotNetDo.Tools.MSBuild"],
       "typePattern": "^DotNetDo\\.MSBuild"
     },

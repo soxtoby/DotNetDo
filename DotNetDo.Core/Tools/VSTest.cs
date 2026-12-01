@@ -4,13 +4,15 @@ namespace DotNetDo;
 
 public static partial class Tools
 {
-    /// <summary>Creates a VSTest command using the runner supplied by the newest installed MSBuild toolset.</summary>
+    /// <summary>Creates a VSTest command that runs the newest .NET SDK's runner unless <see cref="VSTestCommand.Toolset"/> selects Visual Studio's.</summary>
     public static VSTestCommand VSTest => new();
 }
 
-/// <summary>Runs test containers with the VSTest runner selected by MSBuild Locator.</summary>
+/// <summary>Runs test containers with the VSTest runner from the toolset selected by <see cref="Toolset"/>.</summary>
 public sealed record VSTestCommand : ExecToolCommand
 {
+    /// <summary>The <see cref="MSBuildToolset"/> the VSTest runner comes from; defaults to the .NET SDK.</summary>
+    public MSBuildToolset Toolset { get; init; }
     /// <summary>Test containers or wildcard patterns to run.</summary>
     public IReadOnlyList<string> TestFiles { get; init => field = value.ToArray(); } = [];
     /// <summary>Test names to run, emitted as one comma-delimited option; cannot be combined with <see cref="TestCaseFilter"/>.</summary>
@@ -60,7 +62,7 @@ public sealed record VSTestCommand : ExecToolCommand
 
             return
                 [
-                    MSBuildToolset.VSTest,
+                    MSBuildInstallation.Newest(Toolset).VSTest,
                     Args(TestFiles),
                     Args("--Tests:", Tests, ","),
                     Arg("--TestCaseFilter:", TestCaseFilter),

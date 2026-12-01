@@ -439,3 +439,7 @@ _Avoid_: Test result publishing, test tool, CI server tool
 The runner a repository selects for `dotnet test`: VSTest by default, or Microsoft.Testing.Platform when opted into through `global.json` or `DOTNET_TEST_RUNNER`. It is a property of the repository, not of an individual command; each mode accepts a different set of test options.
 
 _Avoid_: TestPlatform (VSTest's own package name), MTP mode
+
+## MSBuild toolset
+
+The installation that supplies the executable for a typed MSBuild or VSTest command: the newest .NET SDK by default, or the newest Visual Studio or Build Tools for Visual Studio installation with the MSBuild component. Unlike the test runner mode, it is chosen per command, because one repository may need both. In-process project evaluation always uses the .NET SDK.
