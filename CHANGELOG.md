@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `Tools.DotNet.Publish` runs `dotnet publish`. For example, `await (Tools.DotNet.Publish with { Targets = [project], Runtime = "linux-x64", Output = "artifacts/publish" });`. Like the other .NET commands, it uses `Tools.DotNet.Configuration`, so it publishes `Debug` locally and `Release` in CI, although `dotnet publish` on its own defaults to `Release`.
+
 ## v0.13.0
 
 ### Added

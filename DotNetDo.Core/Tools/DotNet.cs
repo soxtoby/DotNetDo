@@ -7,7 +7,7 @@ namespace DotNetDo;
 /// <summary>Exposes supported external tools as immutable, directly executable command values.</summary>
 public static partial class Tools
 {
-    /// <summary>Builds, restores, tests, packs, formats, watches, and manages tools through the .NET CLI.</summary>
+    /// <summary>Builds, restores, tests, packs, publishes, formats, watches, and manages tools through the .NET CLI.</summary>
     public static class DotNet
     {
         /// <summary>The build configuration that new .NET commands use; defaults to <c>Debug</c> locally and <c>Release</c> in CI.</summary>
@@ -39,6 +39,8 @@ public static partial class Tools
         public static DotNetPackageSearch PackageSearch => new();
         /// <summary>Uploads NuGet packages and optional symbol packages to a package source.</summary>
         public static DotNetNuGetPush NuGetPush => new();
+        /// <summary>Builds applications and copies them, with their dependencies, to a folder ready for deployment.</summary>
+        public static DotNetPublish Publish => new();
         /// <summary>Resolves project dependencies and writes restore assets for the workspace.</summary>
         public static DotNetRestore Restore => new();
         /// <summary>Builds and runs tests in the workspace solution or selected projects.</summary>

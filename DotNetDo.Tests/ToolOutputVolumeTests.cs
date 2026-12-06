@@ -27,6 +27,7 @@ public sealed class ToolOutputVolumeTests
                     Tools.DotNet.Clean,
                     Tools.DotNet.Format,
                     Tools.DotNet.Pack,
+                    Tools.DotNet.Publish,
                     Tools.DotNet.Restore,
                     Tools.DotNet.Test,
                     Tools.DotNet.ToolRestore,

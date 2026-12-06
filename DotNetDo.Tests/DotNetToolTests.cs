@@ -212,6 +212,69 @@ public sealed class DotNetToolTests
     }
 
     [Fact]
+    public void Dotnet_publish_with_publish_options_renders_them_after_build_options()
+    {
+        var sut = Tools.DotNet.Publish with
+            {
+                Targets = ["src/My App/My App.csproj"],
+                Configuration = null,
+                ContinuousIntegrationBuild = null,
+                Output = "artifacts/publish output",
+                Framework = "net10.0",
+                NoBuild = true,
+                SelfContained = true,
+                Architecture = "arm64",
+                OperatingSystem = "linux",
+                Manifests = ["manifests/base packages.xml", "manifests/runtime.xml"],
+                Version = "1.2.3",
+                Properties = new Dictionary<string, string> { ["PublishSingleFile"] = "true" },
+            };
+
+        Assert.Equal(
+            "dotnet publish \"src/My App/My App.csproj\" --verbosity normal --output \"artifacts/publish output\" --framework net10.0 --no-build --self-contained --arch arm64 --os linux --manifest \"manifests/base packages.xml\" --manifest manifests/runtime.xml --property:Version=1.2.3 --property:PublishSingleFile=true",
+            sut.ToString());
+    }
+
+    [Fact]
+    public void Dotnet_publish_with_replaced_options_renders_framework_dependent_publish()
+    {
+        var original = Tools.DotNet.Publish with
+            {
+                Targets = ["App.csproj"],
+                Configuration = null,
+                ContinuousIntegrationBuild = null,
+                SelfContained = true,
+                Manifests = ["manifest.xml"],
+            };
+
+        var sut = original with { SelfContained = false, Manifests = [], Runtime = "win-x64" };
+
+        Assert.Equal("dotnet publish App.csproj --verbosity normal --runtime win-x64 --no-self-contained", sut.ToString());
+    }
+
+    [Theory]
+    [InlineData("targetframework", "TargetFramework")]
+    [InlineData("SELFCONTAINED", "SelfContained")]
+    [InlineData("Version", "Version")]
+    public void Dotnet_publish_with_typed_property_also_in_Properties_throws(string propertyName, string expectedName)
+    {
+        var sut = Tools.DotNet.Publish with
+            {
+                Targets = [],
+                Configuration = null,
+                ContinuousIntegrationBuild = null,
+                Framework = "net10.0",
+                SelfContained = true,
+                Version = "1.2.3",
+                Properties = new Dictionary<string, string> { [propertyName] = "value" },
+            };
+
+        var result = Assert.Throws<InvalidOperationException>(() => sut.ToString());
+
+        Assert.Contains(expectedName, result.Message);
+    }
+
+    [Fact]
     public void Renders_dotnet_nuget_push()
     {
         var command = Tools.DotNet.NuGetPush with

@@ -131,7 +131,7 @@
     {
       "slug": "tools/dotnet",
       "title": ".NET SDK",
-      "summary": "Build, test, pack, restore, format, watch, and manage tools with the installed .NET SDK.",
+      "summary": "Build, test, pack, publish, restore, format, watch, and manage tools with the installed .NET SDK.",
       "facades": ["DotNetDo.Tools.DotNet"],
       "entries": [
         "DotNetDo.Tools.DotNet.Configuration",
@@ -140,6 +140,7 @@
         "DotNetDo.Tools.DotNet.Restore",
         "DotNetDo.Tools.DotNet.Test",
         "DotNetDo.Tools.DotNet.Pack",
+        "DotNetDo.Tools.DotNet.Publish",
         "DotNetDo.Tools.DotNet.Format",
         "DotNetDo.Tools.DotNet.Watch",
         "DotNetDo.Tools.DotNet.DevCerts",

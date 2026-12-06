@@ -51,10 +51,12 @@ public sealed class BuildLocalityTests
         Assert.Equal(expected, Tools.DotNet.Build.Configuration);
         Assert.Equal(expected, Tools.DotNet.Clean.Configuration);
         Assert.Equal(expected, Tools.DotNet.Pack.Configuration);
+        Assert.Equal(expected, Tools.DotNet.Publish.Configuration);
         Assert.Equal(expected, Tools.DotNet.Test.Configuration);
         Assert.Equal(expected, Tools.DotNet.Watch.Configuration);
         Assert.Equal(expected, Tools.MSBuild.Properties["Configuration"]);
         Assert.Equal(Do.IsLocalBuild ? null : true, Tools.DotNet.Build.ContinuousIntegrationBuild);
         Assert.Equal(Do.IsLocalBuild ? null : true, Tools.DotNet.Pack.ContinuousIntegrationBuild);
+        Assert.Equal(Do.IsLocalBuild ? null : true, Tools.DotNet.Publish.ContinuousIntegrationBuild);
     }
 }

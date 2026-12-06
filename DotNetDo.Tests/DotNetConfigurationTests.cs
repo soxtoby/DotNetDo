@@ -13,6 +13,7 @@ public sealed class DotNetConfigurationTests
                 Assert.Equal("Staging", Tools.DotNet.Build.Configuration);
                 Assert.Equal("Staging", Tools.DotNet.Clean.Configuration);
                 Assert.Equal("Staging", Tools.DotNet.Pack.Configuration);
+                Assert.Equal("Staging", Tools.DotNet.Publish.Configuration);
                 Assert.Equal("Staging", Tools.DotNet.Test.Configuration);
                 Assert.Equal("Staging", Tools.DotNet.Watch.Configuration);
                 Assert.Contains("--configuration Staging", Tools.DotNet.Pack.ToString());
