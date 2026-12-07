@@ -5,6 +5,9 @@
 ### Added
 - `Tools.DotNet.Publish` runs `dotnet publish`. For example, `await (Tools.DotNet.Publish with { Targets = [project], Runtime = "linux-x64", Output = "artifacts/publish" });`. Like the other .NET commands, it uses `Tools.DotNet.Configuration`, so it publishes `Debug` locally and `Release` in CI, although `dotnet publish` on its own defaults to `Release`.
 
+### Fixed
+- `Tools.Bun.Run`, `Install`, `Add`, and `Publish` no longer log Bun's `$ <command>` line for each script they run as an error, which in GitHub Actions and Azure Pipelines also added an error annotation. Bun writes that line to standard error, but it's now logged as ordinary output. The script's own standard error is still logged as errors, and the command's captured output is unchanged. Set `Log = null` to log every standard-error line as an error again.
+
 ## v0.13.0
 
 ### Added

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Serilog.Events;
 
 namespace DotNetDo;
@@ -5,9 +6,13 @@ namespace DotNetDo;
 public static partial class Tools
 {
     /// <summary>Provides fresh commands for Bun's core package, script, test, and build workflows. Bun must be supplied on <c>PATH</c>.</summary>
-    public static class Bun
+    public static partial class Bun
     {
         internal const string ToolName = "bun";
+
+        /// <summary>Logs output like <see cref="ExecLog.Default"/>, except that Bun's <c>$ command</c> echo of each script it runs logs as ordinary output, although Bun writes it to standard error.</summary>
+        internal static ExecLog OutputLog { get; } = new(static (type, message) =>
+            ExecLog.Default.Write(IsScriptEcho(type, message) ? OutputType.Out : type, message));
 
         /// <summary>Makes the <c>bun</c> command available.</summary>
         public static ToolInstall EnsureAvailable => new(ToolName, "bun") { ScoopApp = "bun" };
@@ -23,10 +28,17 @@ public static partial class Tools
         public static BunBuild Build => new();
         /// <summary>Publishes a package to an npm registry.</summary>
         public static BunPublish Publish => new();
+
+        static bool IsScriptEcho(OutputType type, string message) =>
+            type == OutputType.Error
+            && AnsiStyle().Replace(message, "").StartsWith("$ ", StringComparison.Ordinal);
+
+        [GeneratedRegex(@"\e\[[0-9;]*m")]
+        private static partial Regex AnsiStyle();
     }
 }
 
-/// <summary>Common Bun output-volume controls.</summary>
+/// <summary>Common Bun output-volume controls and output logging.</summary>
 public abstract record BunCommand : ExecToolCommand
 {
     /// <summary>Limits Bun's output.</summary>
@@ -34,13 +46,17 @@ public abstract record BunCommand : ExecToolCommand
     /// <summary>Enables Bun's most detailed output.</summary>
     public bool Verbose { get; init; }
 
-    /// <summary>Snapshots DotNetDo's logging preference into Bun's native controls.</summary>
-    protected BunCommand() => (Quiet, Verbose) = Logging.Level switch
+    /// <summary>Snapshots DotNetDo's logging preference into Bun's native controls, and logs the commands of any scripts Bun runs as ordinary output instead of errors.</summary>
+    protected BunCommand()
     {
-        LogEventLevel.Verbose or LogEventLevel.Debug => (false, true),
-        LogEventLevel.Warning or LogEventLevel.Error or LogEventLevel.Fatal => (true, false),
-        _ => (false, false),
-    };
+        (Quiet, Verbose) = Logging.Level switch
+            {
+                LogEventLevel.Verbose or LogEventLevel.Debug => (false, true),
+                LogEventLevel.Warning or LogEventLevel.Error or LogEventLevel.Fatal => (true, false),
+                _ => (false, false),
+            };
+        Log = Tools.Bun.OutputLog;
+    }
 
     /// <summary>Renders Bun's output-volume controls.</summary>
     protected IReadOnlyList<string?> OutputParts => [Arg("--quiet", Quiet), Arg("--verbose", Verbose)];
@@ -163,6 +179,9 @@ public sealed record BunAdd : BunDependencyCommand
 /// <summary>Runs a Bun file or package script and forwards trailing arguments.</summary>
 public sealed record BunRun : ExecToolCommand
 {
+    /// <summary>Creates a command that logs the commands of the scripts Bun runs as ordinary output instead of errors.</summary>
+    public BunRun() => Log = Tools.Bun.OutputLog;
+
     /// <summary>File or package script to run.</summary>
     public string? Target { get; init; }
     /// <summary>Arguments forwarded to the target.</summary>

@@ -6,4 +6,4 @@ Five-level controls map `Verbose` to diagnostic, `Debug` to detailed, `Informati
 
 Mappings may be shared within a tool family but not through a universal public verbosity abstraction. Compound logger configuration, diagnostic files, binary logs, and other behavior-changing diagnostics are not volume controls. A command with multiple independent controls receives a default for each; overriding one does not suppress the others. Internal package-tool restore derives its own defaults rather than inheriting the requested command's overrides.
 
-This policy controls generated output volume only. Exec continues to capture all output and log stdout as `Information` and stderr as `Error`; DotNetDo does not parse tool text to infer event severity.
+This policy controls generated output volume only. Exec continues to capture all output and log stdout as `Information` and stderr as `Error`; DotNetDo does not parse tool text to infer event severity, except for Bun's script echo (ADR 0034).
