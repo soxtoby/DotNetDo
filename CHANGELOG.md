@@ -7,6 +7,7 @@
 
 ### Fixed
 - `Tools.Bun.Run`, `Install`, `Add`, and `Publish` no longer log Bun's `$ <command>` line for each script they run as an error, which in GitHub Actions and Azure Pipelines also added an error annotation. Bun writes that line to standard error, but it's now logged as ordinary output. The script's own standard error is still logged as errors, and the command's captured output is unchanged. Set `Log = null` to log every standard-error line as an error again.
+- `Tools.Bun.Run` passes `Silent`, `Filters`, `Workspaces`, `UseBun`, and `IfPresent` to Bun. Previously they came after the script or file name, so Bun passed them to the script instead. For example, `Silent = true` didn't stop Bun printing the script's command, and could make the script fail on an unknown option.
 
 ## v0.13.0
 

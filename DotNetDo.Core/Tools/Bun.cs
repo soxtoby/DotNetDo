@@ -206,12 +206,13 @@ public sealed record BunRun : ExecToolCommand
             return
                 [
                     "bun run",
-                    Arg(Target),
                     Arg("--silent", Silent),
                     ..Filters.Select(value => Arg("--filter", value)),
                     Arg("--workspaces", Workspaces),
                     Arg("--bun", UseBun),
                     Arg("--if-present", IfPresent),
+                    // Bun forwards everything after the target to the script, so its own options must come first.
+                    Arg(Target),
                     Args(Arguments),
                 ];
         }

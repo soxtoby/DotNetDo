@@ -36,16 +36,22 @@ public sealed class BunToolTests
     }
 
     [Fact]
-    public void Run_requires_target_and_quotes_forwarded_arguments()
+    public void Run_requires_target()
     {
         Assert.Throws<ArgumentNullException>(() => Tools.Bun.Run.ToString());
+    }
+
+    [Fact]
+    public void Run_with_options_and_arguments_renders_options_before_target_and_arguments_after_it()
+    {
         Assert.Equal(
-            "bun run \"build app\" --silent --filter \"web app\" --bun --if-present --output \"dist folder\"",
+            "bun run --silent --filter \"web app\" --workspaces --bun --if-present \"build app\" --output \"dist folder\"",
             (Tools.Bun.Run with
             {
                 Target = "build app",
                 Silent = true,
                 Filters = ["web app"],
+                Workspaces = true,
                 UseBun = true,
                 IfPresent = true,
                 Arguments = ["--output", "dist folder"],
