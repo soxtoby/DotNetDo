@@ -10,9 +10,9 @@ public static partial class Tools
     {
         internal const string ToolName = "bun";
 
-        /// <summary>Logs output like <see cref="ExecLog.Default"/>, except that Bun's <c>$ command</c> echo of each script it runs logs as ordinary output, although Bun writes it to standard error.</summary>
+        /// <summary>Logs output like <see cref="ExecLog.Default"/>, except that Bun's <c>$ command</c> echo of each script it runs, and <c>bun check</c>'s <c>No type errors</c> summary, log as ordinary output, although Bun writes them to standard error.</summary>
         internal static ExecLog OutputLog { get; } = new(static (type, message) =>
-            ExecLog.Default.Write(IsScriptEcho(type, message) ? OutputType.Out : type, message));
+            ExecLog.Default.Write(IsStatus(type, message) ? OutputType.Out : type, message));
 
         /// <summary>Makes the <c>bun</c> command available.</summary>
         public static ToolInstall EnsureAvailable => new(ToolName, "bun") { ScoopApp = "bun" };
@@ -29,9 +29,13 @@ public static partial class Tools
         /// <summary>Publishes a package to an npm registry.</summary>
         public static BunPublish Publish => new();
 
-        static bool IsScriptEcho(OutputType type, string message) =>
+        static bool IsStatus(OutputType type, string message) =>
             type == OutputType.Error
-            && AnsiStyle().Replace(message, "").StartsWith("$ ", StringComparison.Ordinal);
+            && Status().IsMatch(AnsiStyle().Replace(message, ""));
+
+        // The type check summary's check mark is matched loosely because stderr is decoded with the console's code page.
+        [GeneratedRegex(@"^(\$ |\S{1,3} No type errors in \d)")]
+        private static partial Regex Status();
 
         [GeneratedRegex(@"\e\[[0-9;]*m")]
         private static partial Regex AnsiStyle();
@@ -46,7 +50,7 @@ public abstract record BunCommand : ExecToolCommand
     /// <summary>Enables Bun's most detailed output.</summary>
     public bool Verbose { get; init; }
 
-    /// <summary>Snapshots DotNetDo's logging preference into Bun's native controls, and logs the commands of any scripts Bun runs as ordinary output instead of errors.</summary>
+    /// <summary>Snapshots DotNetDo's logging preference into Bun's native controls, and logs the commands of any scripts Bun runs, and <c>bun check</c>'s success summary, as ordinary output instead of errors.</summary>
     protected BunCommand()
     {
         (Quiet, Verbose) = Logging.Level switch
@@ -179,7 +183,7 @@ public sealed record BunAdd : BunDependencyCommand
 /// <summary>Runs a Bun file or package script and forwards trailing arguments.</summary>
 public sealed record BunRun : ExecToolCommand
 {
-    /// <summary>Creates a command that logs the commands of the scripts Bun runs as ordinary output instead of errors.</summary>
+    /// <summary>Creates a command that logs the commands of the scripts Bun runs, and <c>bun check</c>'s success summary, as ordinary output instead of errors.</summary>
     public BunRun() => Log = Tools.Bun.OutputLog;
 
     /// <summary>File or package script to run.</summary>

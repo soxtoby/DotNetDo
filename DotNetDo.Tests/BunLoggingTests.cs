@@ -30,11 +30,23 @@ public sealed class BunLoggingTests
         Assert.Equal(LogEventLevel.Information, result.Level);
     }
 
-    [Fact]
-    public void Run_logs_other_standard_error_as_error()
+    [Theory]
+    [InlineData("✓ No type errors in 64 files [69.53ms]")]
+    [InlineData("\e[32m✓\e[0m No type errors\e[2m in 64 files \e[0m\e[2m[\e[1m69.06ms\e[0m\e[2m]\e[0m\e[0m")]
+    [InlineData("Γ£ô No type errors in 166 files across 2 projects [213.25ms]")]
+    public void Run_logs_type_check_success_on_standard_error_as_information(string message)
     {
-        var result = Assert.Single(CaptureLog(() =>
-            Tools.Bun.Run.Log!.Write(OutputType.Error, "error: script \"build\" exited with code 1")));
+        var result = Assert.Single(CaptureLog(() => Tools.Bun.Run.Log!.Write(OutputType.Error, message)));
+
+        Assert.Equal(LogEventLevel.Information, result.Level);
+    }
+
+    [Theory]
+    [InlineData("error: script \"build\" exited with code 1")]
+    [InlineData("Found 1 error in 1 file, checked 65 files [67.76ms]")]
+    public void Run_logs_other_standard_error_as_error(string message)
+    {
+        var result = Assert.Single(CaptureLog(() => Tools.Bun.Run.Log!.Write(OutputType.Error, message)));
 
         Assert.Equal(LogEventLevel.Error, result.Level);
     }
