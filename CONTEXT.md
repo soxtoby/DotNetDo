@@ -238,6 +238,12 @@ The run command executes a task through SDK file execution, equivalent to `dotne
 
 Running `./do` with no arguments shows basic task invocation usage followed by a headed, indented list of C# tasks directly inside the scripts path and meta-tasks from DotNetDo configuration together, alphabetically and without representation markers. C# tasks may declare a concise, statically discoverable description with `[assembly: TaskDescription("...")]`; it appears in task lists, task help, and shell completion. Nested directories are not searched. A missing scripts path produces only configured meta-tasks.
 
+### Task picker
+
+The interactive form of the task list, shown instead of it when `./do` runs with no arguments in an interactive local build with at least one task. It numbers the same tasks in the same order. Up, Down, Home, and End move the selection, wrapping at either end, and Enter runs the selected task. Typing a task's number selects it, and runs it as soon as no longer task number starts with the digits typed; otherwise it waits for Enter or another digit. A digit that would form a number with no task is ignored. Escape prints the ordinary task list and exits successfully.
+
+Picking a task prints its equivalent `./do <task>` command and then behaves exactly as that run command would, including prompting for missing required parameters. The picker never supplies task arguments.
+
 ## New command
 
 The `:new` command creates a task directly inside the scripts path and fails if the target file already exists. It creates a missing scripts path. When both `solution-path` and `solution-folder` are configured, it resynchronizes the owned solution folder.
@@ -334,7 +340,7 @@ _Avoid_: Build environment, non-CI build
 
 ## Interactive local build
 
-A local build whose process has an interactive console for both input and output. Missing required task parameters may prompt only during an interactive local build; other builds fail instead.
+A local build whose process has an interactive console for both input and output. Missing required task parameters may prompt only during an interactive local build; other builds fail instead. The task picker likewise appears only during an interactive local build; other builds print the task list.
 
 _Avoid_: Local build
 

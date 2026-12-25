@@ -5,7 +5,7 @@ static class ParameterPrompt
     public static bool TryRead<T>(string name, string? description, bool secret, out T value)
         where T : notnull
     {
-        if (!Do.IsLocalBuild || Console.IsInputRedirected || Console.IsOutputRedirected)
+        if (!Do.IsInteractiveLocalBuild)
         {
             value = default!;
             return false;
@@ -39,7 +39,7 @@ static class ParameterPrompt
         IReadOnlyList<string> values,
         out string value)
     {
-        if (!Do.IsLocalBuild || Console.IsInputRedirected || Console.IsOutputRedirected)
+        if (!Do.IsInteractiveLocalBuild)
         {
             value = "";
             return false;

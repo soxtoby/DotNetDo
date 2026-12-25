@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Running `./do` without arguments in an interactive terminal lets you choose a task to run instead of only listing them. Move with the Up and Down arrow keys and press Enter, or type the task's number. Esc prints the task list without running anything. In CI, or when input or output is redirected, `./do` prints the task list as before.
 - `GitRepository.MainWorktreeRoot` is the root of the repository's main checkout, so a task running in a worktree created by `git worktree add` can reach files that only exist there. For example, `(Do.GitRepo.MainWorktreeRoot / ".env").CopyTo(Do.GitRepo.Root / ".env");`. In the main checkout it's the same as `Root`.
 
 ## v0.14.0

@@ -33,6 +33,6 @@ using DotNetDo;
 await Tools.DotNet.Build;
 ```
 
-Use `./do :help` for runner commands or `./do :help <name>` for a script's declared parameters.
+Run `./do` on its own to choose a script from a list. Use `./do :help` for runner commands or `./do :help <name>` for a script's declared parameters.
 
 Licensed under the [MIT License](LICENSE).

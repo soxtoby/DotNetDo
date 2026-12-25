@@ -4,7 +4,7 @@ static class RequiredParameterPreflight
 {
     public static async Task Apply(TaskCatalog catalog, IReadOnlyList<RunInvocation> plan)
     {
-        if (!Do.IsLocalBuild || Console.IsInputRedirected || Console.IsOutputRedirected)
+        if (!Do.IsInteractiveLocalBuild)
             return;
 
         var occurrences = plan

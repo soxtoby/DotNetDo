@@ -7,7 +7,7 @@ static class RootCommand
         try
         {
             if (args.Length == 0)
-                return ListCommand.Run();
+                return await ListCommand.Run();
 
             if (CliCommands.TryGet(args[0], out var command))
                 return await command.Run(args);

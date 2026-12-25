@@ -49,6 +49,8 @@ Log.Information("Hello from {Task}", "build");
 
 It logs `Hello from build`. Replace the body with the work the task should do — for example `await Tools.DotNet.Build;`.
 
+Run `./do` on its own to choose from the workspace's tasks: move with the arrow keys and press Enter, or type a task's number.
+
 Use `./do :help` for runner commands or `./do :help build` for the task's description and declared parameters.
 
 ## Next steps
