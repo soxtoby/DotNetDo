@@ -39,6 +39,58 @@ public sealed class GitRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void MainWorktreeRootIsRootInMainCheckout()
+    {
+        using var git = new GitRepository(AbsolutePath.Parse(_directory));
+
+        Assert.Equal(git.Root, git.MainWorktreeRoot);
+    }
+
+    [Fact]
+    public async Task MainWorktreeRootFindsMainCheckoutFromLinkedWorktree()
+    {
+        Commit("first");
+        var worktree = AbsolutePath.Parse(_directory + "-worktree");
+        using var main = new GitRepository(AbsolutePath.Parse(_directory));
+        await main.Exec($"worktree add --detach {worktree.QuotedArgument()}");
+
+        try
+        {
+            using var git = new GitRepository((worktree / "src").EnsureDirectoryExists());
+
+            AssertSamePath(worktree, git.Root);
+            AssertSamePath(AbsolutePath.Parse(_directory), git.MainWorktreeRoot);
+        }
+        finally
+        {
+            DeleteDirectory(worktree);
+        }
+    }
+
+    [Fact]
+    public async Task MainWorktreeRootRejectsWorktreeOfBareRepository()
+    {
+        Commit("first");
+        var bare = AbsolutePath.Parse(_directory + "-bare.git");
+        var worktree = AbsolutePath.Parse(_directory + "-bare-worktree");
+        using var source = new GitRepository(AbsolutePath.Parse(_directory));
+
+        try
+        {
+            await source.Exec($"clone --bare {source.Root.QuotedArgument()} {bare.QuotedArgument()}");
+            await Do.Exec($"git -C {bare.QuotedArgument()} worktree add --detach {worktree.QuotedArgument()}");
+            using var git = new GitRepository(worktree);
+
+            Assert.Throws<InvalidOperationException>(() => git.MainWorktreeRoot);
+        }
+        finally
+        {
+            DeleteDirectory(worktree);
+            DeleteDirectory(bare);
+        }
+    }
+
+    [Fact]
     public void IgnoredFilesAreNotDirty()
     {
         File.WriteAllText(Path.Combine(_directory, ".gitignore"), "ignored.txt\n");
@@ -355,9 +407,21 @@ public sealed class GitRepositoryTests : IDisposable
     public void Dispose()
     {
         _repository.Dispose();
-        foreach (var file in Directory.EnumerateFiles(_directory, "*", SearchOption.AllDirectories))
+        DeleteDirectory(AbsolutePath.Parse(_directory));
+    }
+
+    // Git records a linked worktree's paths in its own casing, which can differ from the working directory's on Windows.
+    static void AssertSamePath(AbsolutePath expected, AbsolutePath actual) =>
+        Assert.Equal(expected.ToString(), actual.ToString(), ignoreCase: OperatingSystem.IsWindows());
+
+    static void DeleteDirectory(AbsolutePath directory)
+    {
+        if (!directory.IsExistingDirectory)
+            return;
+
+        foreach (var file in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
             File.SetAttributes(file, FileAttributes.Normal);
-        Directory.Delete(_directory, recursive: true);
+        directory.Delete();
     }
 
     sealed class CapturingSink : ILogEventSink

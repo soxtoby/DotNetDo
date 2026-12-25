@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `GitRepository.MainWorktreeRoot` is the root of the repository's main checkout, so a task running in a worktree created by `git worktree add` can reach files that only exist there. For example, `(Do.GitRepo.MainWorktreeRoot / ".env").CopyTo(Do.GitRepo.Root / ".env");`. In the main checkout it's the same as `Root`.
+
 ## v0.14.0
 
 ### Added

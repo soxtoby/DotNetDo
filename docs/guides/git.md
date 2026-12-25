@@ -20,6 +20,19 @@ foreach (var commit in Do.GitRepo.CommitsSince("origin/main"))
 var changes = Do.GitRepo.CommitsSince("v1.2.0");
 ```
 
+## Find the main checkout from a worktree
+
+A worktree created by `git worktree add` starts without the untracked files that live in the main checkout, such as a local `.env`. `MainWorktreeRoot` is the root of the main checkout, so a setup task can copy them across:
+
+```csharp
+var local = Do.GitRepo.Root / ".env";
+var main = Do.GitRepo.MainWorktreeRoot / ".env";
+if (!local.Exists && main.Exists)
+    main.CopyTo(local);
+```
+
+In the main checkout, `MainWorktreeRoot` is the same as `Root`. A worktree of a bare repository has no main checkout, so reading it there throws.
+
 ## Verify generated content
 
 Wrap a formatter or generator with `VerifyUnchanged` when CI should fail if committed output is stale:

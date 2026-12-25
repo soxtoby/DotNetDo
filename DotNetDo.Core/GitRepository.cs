@@ -52,6 +52,32 @@ public sealed partial class GitRepository : IDisposable
 
     /// <summary>The repository working-tree root discovered from the supplied directory.</summary>
     public AbsolutePath Root { get; }
+    /// <summary>
+    /// The working-tree root of the repository's main checkout. This is <see cref="Root"/> unless the repository
+    /// was opened from a linked worktree created by <c>git worktree add</c>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The linked worktree belongs to a bare repository, which has no main checkout.</exception>
+    public AbsolutePath MainWorktreeRoot
+    {
+        get
+        {
+            // Only a linked worktree's Git directory has a commondir file; it points at the Git directory the worktrees share.
+            var gitDirectory = AbsolutePath.Parse(Repository.Info.Path);
+            var commonDirectoryFile = gitDirectory / "commondir";
+            if (!commonDirectoryFile.IsExistingFile)
+                return Root;
+
+            var location = commonDirectoryFile.ReadLines()[0];
+            var commonDirectory = AbsolutePath.TryParse(location, out var absolute) ? absolute : gitDirectory / location;
+            using var main = new Repository(commonDirectory);
+
+            if (main.Info.IsBare || string.IsNullOrWhiteSpace(main.Info.WorkingDirectory))
+                throw new InvalidOperationException(
+                    $"Git worktree '{Root}' belongs to the bare repository '{commonDirectory}', which has no main checkout.");
+
+            return AbsolutePath.Parse(main.Info.WorkingDirectory);
+        }
+    }
     /// <summary>The checked-out branch name, or <see langword="null"/> for a detached HEAD.</summary>
     public string? CurrentBranch => Repository.Info.IsHeadDetached ? null : Repository.Head.FriendlyName;
     /// <summary>The commit currently referenced by HEAD.</summary>
